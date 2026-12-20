@@ -1,0 +1,128 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum DebtStatus {
+  PENDING_CONFIRMATION
+  ACTIVE
+  DISPUTED
+  SETTLED
+  CANCELLED
+}
+
+enum RepaymentStatus {
+  PENDING
+  CONFIRMED
+  REJECTED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  expenses         Expense[]
+  categories       Category[]
+  sentRequests     Friendship[]   @relation("Requester")
+  receivedRequests Friendship[]   @relation("Addressee")
+  lentDebts        Debt[]         @relation("Lender")
+  borrowedDebts    Debt[]         @relation("Borrower")
+  notifications    Notification[]
+}
+
+model Category {
+  id       Int       @id @default(autoincrement())
+  name     String
+  userId   Int
+  user     User      @relation(fields: [userId], references: [id])
+  expenses Expense[]
+
+  @@unique([userId, name])
+}
+
+model Expense {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id])
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+  amount     Int
+  note       String?
+  spentAt    DateTime @default(now())
+  createdAt  DateTime @default(now())
+
+  @@index([userId, spentAt])
+}
+
+model Friendship {
+  id          Int              @id @default(autoincrement())
+  requesterId Int
+  requester   User             @relation("Requester", fields: [requesterId], references: [id])
+  addresseeId Int
+  addressee   User             @relation("Addressee", fields: [addresseeId], references: [id])
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+
+  @@unique([requesterId, addresseeId])
+}
+
+model Debt {
+  id          Int        @id @default(autoincrement())
+  lenderId    Int
+  lender      User       @relation("Lender", fields: [lenderId], references: [id])
+  borrowerId  Int
+  borrower    User       @relation("Borrower", fields: [borrowerId], references: [id])
+  createdById Int
+  amount      Int
+  reason      String?
+  status      DebtStatus @default(PENDING_CONFIRMATION)
+  createdAt   DateTime   @default(now())
+  confirmedAt DateTime?
+
+  repayments Repayment[]
+  auditLogs  AuditLog[]
+}
+
+model Repayment {
+  id          Int             @id @default(autoincrement())
+  debtId      Int
+  debt        Debt            @relation(fields: [debtId], references: [id])
+  amount      Int
+  status      RepaymentStatus @default(PENDING)
+  createdById Int
+  createdAt   DateTime        @default(now())
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  type      String
+  message   String
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        Int      @id @default(autoincrement())
+  debtId    Int
+  debt      Debt     @relation(fields: [debtId], references: [id])
+  actorId   Int
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+}
