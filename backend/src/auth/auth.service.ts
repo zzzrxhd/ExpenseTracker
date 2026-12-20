@@ -4,6 +4,10 @@ import * as bcrypt from 'bcrypt';
 import { PrismaService } from '../prisma/prisma.service';
 import { LoginDto, RegisterDto } from './dto/auth.dto';
 
+const DEFAULT_CATEGORIES = [
+  'Food', 'Transport', 'Bills', 'Shopping', 'Health', 'Entertainment', 'Other',
+];
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -17,8 +21,13 @@ export class AuthService {
 
     const passwordHash = await bcrypt.hash(dto.password, 10);
     const user = await this.prisma.user.create({
-      data: { name: dto.name, email: dto.email, passwordHash },
-    });
+  data: {
+    name: dto.name,
+    email: dto.email,
+    passwordHash,
+    categories: { create: DEFAULT_CATEGORIES.map((name) => ({ name })) },
+  },
+});
     return this.signToken(user.id, user.email);
   }
 
