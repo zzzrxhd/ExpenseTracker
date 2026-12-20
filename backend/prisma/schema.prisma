@@ -126,3 +126,62 @@ model AuditLog {
   details   Json?
   createdAt DateTime @default(now())
 }
+
+enum SplitStatus {
+  ACTIVE
+  DISPUTED
+}
+
+model Group {
+  id          Int             @id @default(autoincrement())
+  name        String
+  createdById Int
+  createdAt   DateTime        @default(now())
+  members     GroupMember[]
+  expenses    SharedExpense[]
+  settlements Settlement[]
+}
+
+model GroupMember {
+  id       Int      @id @default(autoincrement())
+  groupId  Int
+  group    Group    @relation(fields: [groupId], references: [id])
+  userId   Int
+  joinedAt DateTime @default(now())
+
+  @@unique([groupId, userId])
+}
+
+model SharedExpense {
+  id          Int            @id @default(autoincrement())
+  groupId     Int
+  group       Group          @relation(fields: [groupId], references: [id])
+  paidById    Int
+  createdById Int
+  description String
+  amount      Int // total, in centavos
+  status      SplitStatus    @default(ACTIVE)
+  spentAt     DateTime       @default(now())
+  createdAt   DateTime       @default(now())
+  shares      ExpenseShare[]
+}
+
+model ExpenseShare {
+  id              Int           @id @default(autoincrement())
+  sharedExpenseId Int
+  sharedExpense   SharedExpense @relation(fields: [sharedExpenseId], references: [id])
+  userId          Int
+  amount          Int // this person's portion, in centavos
+
+  @@unique([sharedExpenseId, userId])
+}
+
+model Settlement {
+  id         Int      @id @default(autoincrement())
+  groupId    Int
+  group      Group    @relation(fields: [groupId], references: [id])
+  fromUserId Int // who paid
+  toUserId   Int // who received
+  amount     Int
+  createdAt  DateTime @default(now())
+}
