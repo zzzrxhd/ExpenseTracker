@@ -4,6 +4,9 @@ import { PrismaModule } from './prisma/prisma.module';
 import { AuthModule } from './auth/auth.module';
 import { CategoriesModule } from './categories/categories.module';
 import { ExpensesModule } from './expenses/expenses.module';
+import { NotificationsModule } from './notifications/notifications.module';
+import { FriendsModule } from './friends/friends.module';
+import { GroupsModule } from './groups/groups.module';
 
 @Module({
  imports: [
@@ -12,6 +15,9 @@ import { ExpensesModule } from './expenses/expenses.module';
   AuthModule,
   CategoriesModule,
   ExpensesModule,
+  NotificationsModule,
+  FriendsModule,
+  GroupsModule,
 ],
 })
 export class AppModule {}

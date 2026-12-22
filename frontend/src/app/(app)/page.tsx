@@ -1,14 +1,13 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { api, peso } from '@/lib/api';
+import { errMsg } from '@/lib/auth';
 
 type Category = { id: number; name: string };
 type Expense = { id: number; amount: number; note: string | null; spentAt: string; category: Category };
 type Summary = { total: number; byCategory: { categoryId: number; category: string; total: number }[] };
 
 export default function Dashboard() {
-  const router = useRouter();
   const month = new Date().toISOString().slice(0, 7);
   const [categories, setCategories] = useState<Category[]>([]);
   const [expenses, setExpenses] = useState<Expense[]>([]);
@@ -29,19 +28,14 @@ export default function Dashboard() {
       setExpenses(e);
       setSummary(s);
       setCategoryId((prev) => prev || String(c[0]?.id ?? ''));
-    } catch {
-      localStorage.removeItem('token');
-      router.push('/login');
+    } catch (err) {
+      setError(errMsg(err));
     }
-  }, [month, router]);
+  }, [month]);
 
   useEffect(() => {
-    if (!localStorage.getItem('token')) {
-      router.push('/login');
-      return;
-    }
     load();
-  }, [load, router]);
+  }, [load]);
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
@@ -57,7 +51,7 @@ export default function Dashboard() {
       setNote('');
       load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to add expense');
+      setError(errMsg(err));
     }
   }
 
@@ -66,20 +60,10 @@ export default function Dashboard() {
     load();
   }
 
-  function logout() {
-    localStorage.removeItem('token');
-    router.push('/login');
-  }
-
   const input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-base';
 
   return (
-    <main className="mx-auto max-w-md space-y-5 p-4">
-      <header className="flex items-center justify-between">
-        <h1 className="text-xl font-bold">Expense Tracker</h1>
-        <button onClick={logout} className="text-sm text-gray-500 underline">Log out</button>
-      </header>
-
+    <div className="space-y-5">
       <section className="rounded-2xl bg-emerald-600 p-5 text-white">
         <p className="text-sm opacity-80">Spent this month ({month})</p>
         <p className="text-3xl font-bold">{peso(summary?.total ?? 0)}</p>
@@ -124,6 +108,6 @@ export default function Dashboard() {
           ))}
         </ul>
       </section>
-    </main>
+    </div>
   );
 }
