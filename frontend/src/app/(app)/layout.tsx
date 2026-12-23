@@ -148,7 +148,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           </header>
 
-          <main className="mx-auto w-full max-w-3xl space-y-5 px-4 py-6 md:px-8">{children}</main>
+          <main className={`mx-auto w-full space-y-5 px-4 py-6 md:px-8 ${pathname.startsWith('/groups/') ? 'max-w-5xl' : 'max-w-3xl'}`}>{children}</main>
         </div>
 
         {/* mobile bottom tabs */}
