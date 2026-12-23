@@ -49,3 +49,51 @@ export type GroupDetail = {
     toName: string;
   }[];
 };
+
+export type DebtStatus = 'PENDING_CONFIRMATION' | 'ACTIVE' | 'DISPUTED' | 'SETTLED' | 'CANCELLED';
+
+export type DebtView = {
+  id: number;
+  amount: number;
+  paid: number;
+  pending: number;
+  outstanding: number;
+  status: DebtStatus;
+  reason: string | null;
+  createdAt: string;
+  needsAction: boolean;
+  lender: Person;
+  borrower: Person;
+  createdBy: Person;
+};
+
+export type DebtDetail = DebtView & {
+  repayments: {
+    id: number;
+    amount: number;
+    status: 'PENDING' | 'CONFIRMED' | 'REJECTED';
+    createdAt: string;
+    createdBy: Person;
+  }[];
+  history: {
+    id: number;
+    action: string;
+    details: { reason?: string; amount?: number } | null;
+    createdAt: string;
+    actor: Person;
+  }[];
+};
+
+export type DebtSummary = {
+  owedToMe: number;
+  iOwe: number;
+  people: { userId: number; name: string; amount: number }[];
+};
+
+export const statusLabel: Record<DebtStatus, string> = {
+  PENDING_CONFIRMATION: 'Waiting for confirmation',
+  ACTIVE: 'Active',
+  DISPUTED: 'Disputed',
+  SETTLED: 'Settled',
+  CANCELLED: 'Cancelled',
+};
